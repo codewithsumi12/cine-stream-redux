@@ -2,6 +2,8 @@
 // These functions run on the server (in Server Components),
 // so the data is fetched before the page is sent to the browser.
 
+import type { Movie } from "./types";
+
 const API_KEY = process.env.NEXT_PUBLIC_TMDB_KEY;
 const BASE_URL = "https://api.themoviedb.org/3";
 
@@ -60,4 +62,23 @@ export function getMoviesByGenre(genreId: number, sortBy: string, page: number) 
 // get full details of one movie, along with its cast
 export function getMovieDetails(movieId: string) {
   return fetchFromTMDB("/movie/" + movieId + "?append_to_response=credits");
+}
+
+// add movies to a list, skipping the ones already in it.
+// (the TMDB list can shift between pages, so the same movie
+// sometimes comes on two pages)
+export function addUniqueMovies(list: Movie[], newMovies: Movie[]) {
+  const result = [...list];
+  for (let i = 0; i < newMovies.length; i++) {
+    let exists = false;
+    for (let j = 0; j < result.length; j++) {
+      if (result[j].id === newMovies[i].id) {
+        exists = true;
+      }
+    }
+    if (!exists) {
+      result.push(newMovies[i]);
+    }
+  }
+  return result;
 }

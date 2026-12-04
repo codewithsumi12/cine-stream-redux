@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Hero from "./components/Hero";
 import MovieCard from "./components/MovieCard";
-import { getPopularMovies } from "../lib/tmdb";
+import { getPopularMovies, addUniqueMovies } from "../lib/tmdb";
 import type { Movie } from "../lib/types";
 
 // Home page - a Server Component. The popular movies are fetched
@@ -25,7 +25,7 @@ export default async function HomePage({
     // fetch all the pages up to the current one and join them
     for (let p = 1; p <= page; p++) {
       const data = await getPopularMovies(p);
-      movies = [...movies, ...data.results];
+      movies = addUniqueMovies(movies, data.results);
       totalPages = data.total_pages;
     }
   } catch {

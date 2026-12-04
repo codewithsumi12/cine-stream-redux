@@ -1,5 +1,5 @@
 import MoviesExplorer from "../components/MoviesExplorer";
-import { searchMovies, getPopularMovies } from "../../lib/tmdb";
+import { searchMovies, getPopularMovies, addUniqueMovies } from "../../lib/tmdb";
 import type { Movie } from "../../lib/types";
 
 // Movies page - a Server Component. It fetches a pool of movies
@@ -24,13 +24,13 @@ export default async function MoviesPage({
       // search results, first 2 pages
       for (let p = 1; p <= 2; p++) {
         const data = await searchMovies(query, p);
-        movies = [...movies, ...data.results];
+        movies = addUniqueMovies(movies, data.results);
       }
     } else {
       // popular movies, first 3 pages (60 movies)
       for (let p = 1; p <= 3; p++) {
         const data = await getPopularMovies(p);
-        movies = [...movies, ...data.results];
+        movies = addUniqueMovies(movies, data.results);
       }
     }
   } catch {
